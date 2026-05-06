@@ -1,0 +1,36 @@
+{
+  "primary": {
+    "label": "primary (Q4_K_M)",
+    "model_path": "models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "n_threads": 12,
+    "n_ctx": 2048,
+    "n_batch": 512,
+    "n_gpu_layers": 99,
+    "load_ms": 1316.0,
+    "ttft_ms_p50": 46.0,
+    "ttft_ms_p95": 58.3,
+    "tpot_ms_p50": 9.99,
+    "tpot_ms_p95": 10.09,
+    "e2e_ms_p50": 674.0,
+    "e2e_ms_p95": 678.3,
+    "e2e_ms_p99": 679.8,
+    "decode_rate_tok_s": 100.1
+  },
+  "compare": {
+    "label": "compare (Q2_K)",
+    "model_path": "models/qwen2.5-1.5b-instruct-q2_k.gguf",
+    "n_threads": 12,
+    "n_ctx": 2048,
+    "n_batch": 512,
+    "n_gpu_layers": 99,
+    "load_ms": 675.3,
+    "ttft_ms_p50": 47.8,
+    "ttft_ms_p95": 54.5,
+    "tpot_ms_p50": 10.82,
+    "tpot_ms_p95": 10.91,
+    "e2e_ms_p50": 729.8,
+    "e2e_ms_p95": 736.8,
+    "e2e_ms_p99": 739.7,
+    "decode_rate_tok_s": 92.4
+  }
+}

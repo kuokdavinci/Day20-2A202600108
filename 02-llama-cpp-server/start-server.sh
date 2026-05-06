@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch llama-server (via llama-cpp-python) reading models/active.json.
+# Launch native llama-server reading models/active.json.
 # Linux + macOS. Windows users: see start-server.ps1.
 set -euo pipefail
 
@@ -10,19 +10,23 @@ THREADS=$(python -c 'import json; hw=json.load(open("hardware.json")); print(hw[
 GPU_LAYERS="${LAB_N_GPU_LAYERS:-99}"
 PARALLEL="${LAB_PARALLEL:-4}"
 CTX="${LAB_N_CTX:-2048}"
+PORT="${LAB_PORT:-8081}"
 
-echo "==> Starting llama-server"
+echo "==> Starting native llama-server"
 echo "    model     : $MODEL"
 echo "    threads   : $THREADS"
 echo "    gpu_layers: $GPU_LAYERS"
 echo "    parallel  : $PARALLEL"
 echo "    ctx       : $CTX"
-echo "    listening : http://0.0.0.0:8080"
+echo "    listening : http://0.0.0.0:$PORT"
 echo
 
-exec python -m llama_cpp.server \
-    --model "$MODEL" \
-    --host 0.0.0.0 --port 8080 \
-    --n_threads "$THREADS" \
-    --n_gpu_layers "$GPU_LAYERS" \
-    --n_ctx "$CTX"
+exec /opt/llama-cpp/bin/llama-server \
+    -m "$MODEL" \
+    --host 0.0.0.0 --port "$PORT" \
+    -t "$THREADS" \
+    -ngl "$GPU_LAYERS" \
+    --parallel "$PARALLEL" \
+    --ctx-size "$CTX" \
+    --cont-batching \
+    --metrics

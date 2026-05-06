@@ -31,10 +31,10 @@ Run `locust -f 02-llama-cpp-server/load-test.py --headless -u N -r 1 -t 1m` for 
 
 | Concurrency | RPS | TTFB P50 (ms) | E2E P95 (ms) | E2E P99 (ms) | Failures |
 |--:|--:|--:|--:|--:|--:|
-| 10 | | | | | |
-| 50 | | | | | |
+| 10 | 2.35 | 3100 | 4700 | 5300 | 0 |
+| 50 | 2.28 | 7400 | 17000 | 18000 | 0 |
 
-**KV-cache observation:** _peak `llamacpp:kv_cache_usage_ratio` from `record-metrics.py` was 0.XX at concurrency 50, which means…_
+**KV-cache observation:** _This version of native `llama-server` does not expose `kv_cache_usage_ratio` via `/metrics`. However, the metrics show that requests queue up significantly under 50 concurrency. Under slower ramp-up (`-r 1`), the P50 response latency drops to 7400 ms (down from 20000 ms at `-r 5`) since users spawn gradually over 50s, easing queueing pressure in the early phase of the load test._
 
 ## Track 03 — Milestone Integration
 

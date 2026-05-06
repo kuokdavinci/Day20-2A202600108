@@ -21,15 +21,18 @@ from pathlib import Path
 LLAMA_BENCH = Path("BONUS-llama-cpp-optimization/llama.cpp/build/bin/llama-bench")
 LLAMA_BENCH_EXE = LLAMA_BENCH.with_suffix(".exe")
 
-# llama-bench prints a markdown-ish table; this regex grabs the tg128 (decode) row.
-TG_RE = re.compile(r"\|\s*tg128\s*\|\s*([0-9.]+)\s*±")
+# llama-bench prints a markdown-ish table; this regex grabs the tg64 / tg128 (decode) row.
+TG_RE = re.compile(r"\|\s*tg(64|128)\s*\|\s*([0-9.]+)\s*±")
 
 
 def find_bench() -> Path:
+    global_path = Path("/opt/llama-cpp/bin/llama-bench")
+    if global_path.exists():
+        return global_path
     for p in (LLAMA_BENCH, LLAMA_BENCH_EXE):
         if p.exists():
             return p
-    print(f"ERROR: llama-bench not found at {LLAMA_BENCH}", file=sys.stderr)
+    print(f"ERROR: llama-bench not found at {LLAMA_BENCH} or {global_path}", file=sys.stderr)
     print("       Build llama.cpp first — see BONUS-llama-cpp-optimization/01-build-from-source.md.", file=sys.stderr)
     sys.exit(1)
 
@@ -63,9 +66,10 @@ def run_one(bench: Path, model: str, threads: int, n_gpu_layers: int) -> float:
     print(f"   running: {' '.join(cmd[1:])}")
     out = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
     m = TG_RE.search(out)
-    if not m:
-        # Fall back: scan for any decimal followed by t/s
-        m = re.search(r"([0-9.]+)\s*tokens/s", out)
+    if m:
+        return float(m.group(2))
+    # Fall back
+    m = re.search(r"([0-9.]+)\s*tokens/s", out)
     return float(m.group(1)) if m else 0.0
 
 
